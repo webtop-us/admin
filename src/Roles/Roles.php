@@ -12,6 +12,7 @@ use WebtopUs\Admin\Logs\LogFiles;
 use WebtopUs\Admin\Models\AdminRole;
 use WebtopUs\Admin\RecordAction;
 use WebtopUs\Admin\Resource as AdminResource;
+use WebtopUs\Admin\Tools\Tools;
 
 /**
  * Roles and permissions, from `admin.roles.enabled`.
@@ -43,12 +44,18 @@ final class Roles
     /** Deleting backups, the `deleteAdminBackups` gate, offered while `admin.backups.enabled` is on. */
     public const string DELETE_BACKUPS = 'backups.delete';
 
+    /** Opening the Tools screen, the `viewAdminTools` gate, offered while `admin.tools.enabled` is on. */
+    public const string VIEW_TOOLS = 'tools.view';
+
+    /** Running tools, the `runAdminTools` gate, offered while `admin.tools.enabled` is on. */
+    public const string RUN_TOOLS = 'tools.run';
+
     /**
      * Permissions of the admin itself, which hosts cannot declare again.
      *
      * @var list<string>
      */
-    public const array BUILT_IN_PERMISSIONS = [self::MANAGE_FILES, self::VIEW_DASHBOARD, self::VIEW_LOGS, self::DELETE_LOGS, self::VIEW_BACKUPS, self::CREATE_BACKUPS, self::DELETE_BACKUPS];
+    public const array BUILT_IN_PERMISSIONS = [self::MANAGE_FILES, self::VIEW_DASHBOARD, self::VIEW_LOGS, self::DELETE_LOGS, self::VIEW_BACKUPS, self::CREATE_BACKUPS, self::DELETE_BACKUPS, self::VIEW_TOOLS, self::RUN_TOOLS];
 
     /**
      * The abilities a resource permission can name, in the order the grid shows them.
@@ -192,6 +199,11 @@ final class Roles
             $permissions[] = ['key' => self::VIEW_BACKUPS, 'ability' => 'view', 'label' => __('admin::ui.permission_view_backups')];
             $permissions[] = ['key' => self::CREATE_BACKUPS, 'ability' => 'create', 'label' => __('admin::ui.permission_create_backups')];
             $permissions[] = ['key' => self::DELETE_BACKUPS, 'ability' => 'delete', 'label' => __('admin::ui.permission_delete_backups')];
+        }
+
+        if (Tools::isEnabled()) {
+            $permissions[] = ['key' => self::VIEW_TOOLS, 'ability' => 'view', 'label' => __('admin::ui.permission_view_tools')];
+            $permissions[] = ['key' => self::RUN_TOOLS, 'ability' => 'run', 'label' => __('admin::ui.permission_run_tools')];
         }
 
         foreach (app(Admin::class)->declaredPermissions() as $name => $label) {

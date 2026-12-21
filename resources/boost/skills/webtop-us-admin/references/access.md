@@ -64,6 +64,7 @@ Turn them on only after `admin:roles`: while roles are on, an admin with no role
 | `dashboard.view` (`Roles::VIEW_DASHBOARD`) | The dashboard. Admins without it open their first resource | `roles.dashboard_permission` is on |
 | `logs.view`, `logs.delete` (`Roles::VIEW_LOGS`, `Roles::DELETE_LOGS`) | The log files screen | `logs.enabled` is on |
 | `backups.view`, `backups.create`, `backups.delete` (`Roles::VIEW_BACKUPS`, `Roles::CREATE_BACKUPS`, `Roles::DELETE_BACKUPS`) | The backups screen: listing and downloading, starting a backup, deleting one | `backups.enabled` is on and spatie/laravel-backup is installed |
+| `tools.view`, `tools.run` (`Roles::VIEW_TOOLS`, `Roles::RUN_TOOLS`) | The Tools screen: seeing it, and running a tool. Only super roles hold them until a role is given them | `tools.enabled` is on |
 
 The `{uriKey}` is the resource's `uriKey()`, such as `posts`. Choosing roles for an admin on the Admin users screen also needs `admin-roles.view`.
 
@@ -172,10 +173,47 @@ All in `config/admin.php`. The other settings are in [customising.md](customisin
 | `backups.enabled` | `ADMIN_BACKUPS` | `false` | A screen listing the backups `spatie/laravel-backup` keeps on its disks, starting one on the queue, and downloading or deleting one, with the `viewAdminBackups`, `createAdminBackups` and `deleteAdminBackups` gates, and `backups.view`, `backups.create` and `backups.delete` with roles. Needs `composer require spatie/laravel-backup`; what a backup holds is set in its `config/backup.php`. Off by default, because a backup holds the whole database. There is no restore |
 | `backups.connection` | `ADMIN_BACKUPS_CONNECTION` | `null` | The queue connection new backups run on, or the default. `sync` runs them while the admin waits |
 | `backups.queue` | `ADMIN_BACKUPS_QUEUE` | `null` | The queue new backups run on, or the default |
+| `tools.enabled` | `ADMIN_TOOLS` | `false` | A Tools screen that runs Artisan commands from the browser: building and clearing the config, route, view and event caches, clearing the application cache, restarting queue workers, linking public storage, and maintenance mode. The `viewAdminTools` and `runAdminTools` gates, and `tools.view` and `tools.run` with roles, which only super roles hold until given. Add your own tools with `Admin::tools()` |
+| `tools.except` | | `[]` | Keys of built-in tools to leave out, such as `['maintenance-on', 'maintenance-off']` |
 | `system_info.enabled` | `ADMIN_SYSTEM_INFO` | `true` | The top bar's button showing versions, drivers, server limits and known vulnerabilities in the app's Composer packages, like `composer audit`, for every admin while roles are off, and only super admins while they are on |
 | `system_info.check_updates` | `ADMIN_SYSTEM_INFO_UPDATES` | `true` | Whether that button also shows newer releases of Laravel and this package, asked from Packagist at most twice a day |
 
 `FileManager` fields use the `manageAdminFiles` gate for creating folders and moving, copying and deleting library files.
+
+## Tools
+
+With `tools.enabled` on, the Tools screen lists built-in tools: `optimize`, `optimize-clear`, `cache-clear`, `config-cache`, `config-clear`, `route-cache`, `route-clear`, `view-cache`, `view-clear`, `event-cache`, `event-clear`, `queue-restart`, `storage-link`, `maintenance-on` and `maintenance-off`. The browser only sends a tool's key, so it can never run another command. Each tool runs in the request, on the server that answers it, so apps on several servers should run these commands on deploy instead.
+
+Add tools of your own in a service provider's `boot()`. They are listed after the built-in ones, under their `group()`, and a tool with a built-in key replaces it:
+
+```php
+use WebtopUs\Admin\Facades\Admin;
+use WebtopUs\Admin\Tools\Tool;
+use WebtopUs\Admin\Tools\ToolResult;
+
+Admin::tools([
+    Tool::make('rebuild-sitemap')
+        ->label(fn () => __('Rebuild sitemap'))
+        ->description(fn () => __('Last built :time', ['time' => cache('sitemap.built_at', 'never')]))
+        ->group(fn () => __('SEO'))
+        ->icon('map')
+        ->command('sitemap:generate'),
+    Tool::make('sync-prices')
+        ->confirm(fn () => __('Prices on the shop change at once.'))
+        ->handle(function (): ToolResult|string {
+            $count = app(PriceSync::class)->run();
+
+            return __(':count prices updated.', ['count' => $count]);
+        }),
+]);
+```
+
+- `command($name, $parameters)` runs an Artisan command with fixed arguments and shows what it printed. A non-zero exit code is a failure.
+- `handle()` is called through the container, so it can type-hint services, and returns a message, a `ToolResult` (`ToolResult::success()`, `ToolResult::failure()`, with `withOutput()` for text to show), or nothing. An exception is reported and shown as a failure with its message.
+- `confirm()` asks first, `dangerous()` makes the button red and asks, and `visibleWhen(fn () => ...)` shows the tool only while it returns true, checked again before it runs.
+- Keys are lowercase slugs, such as `sync-prices`, and `icon()` takes any Lucide name.
+
+Turning on maintenance mode sets a new bypass secret and gives the admin's browser Laravel's bypass cookie, so the admin who turned it on keeps working. The screen shows the bypass link for other browsers. Without the link, only `php artisan up` turns it off. Caching the config makes `env()` return null outside config files, which `admin:doctor` warns about.
 
 ## Using your own user model
 

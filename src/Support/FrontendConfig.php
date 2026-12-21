@@ -23,10 +23,13 @@ class FrontendConfig
      *
      * systemInfo is whether the user gets the system information button in the top bar.
      *
+     * tools is the Tools screen, which is null when it is off or the user may not open it.
+     *
      * @param  array{delete: bool}|null  $logs
      * @param  array{impersonatorName: string|null, userEmail: string|null}|null  $impersonation
      * @param  array<int, NavigationGroup>  $navigationGroups
      * @param  array{create: bool, delete: bool}|null  $backups
+     * @param  array{run: bool}|null  $tools
      * @return array{
      *     appName: mixed,
      *     logoUrl: ?string,
@@ -38,6 +41,7 @@ class FrontendConfig
      *     navigationGroups: array<int, array{key: string, label: string, icon: string, collapsed: bool}>,
      *     impersonation: array{impersonatorName: string|null, userEmail: string|null}|null,
      *     systemInfo: bool,
+     *     tools: array{run: bool}|null,
      *     basePath: string,
      *     apiBase: string,
      *     loginUrl: string,
@@ -57,7 +61,7 @@ class FrontendConfig
      *     iconsUrl: ?string,
      * }
      */
-    public static function make(?string $userName = null, bool $showsDashboard = true, ?array $logs = null, ?array $impersonation = null, array $navigationGroups = [], bool $showsSystemInfo = false, ?array $backups = null): array
+    public static function make(?string $userName = null, bool $showsDashboard = true, ?array $logs = null, ?array $impersonation = null, array $navigationGroups = [], bool $showsSystemInfo = false, ?array $backups = null, ?array $tools = null): array
     {
         $basePath = '/'.trim((string) config('admin.path'), '/');
 
@@ -72,6 +76,7 @@ class FrontendConfig
             'navigationGroups' => array_map(fn (NavigationGroup $group): array => $group->toDefinition(), $navigationGroups),
             'impersonation' => $impersonation,
             'systemInfo' => $showsSystemInfo,
+            'tools' => $tools,
             'basePath' => $basePath,
             'apiBase' => rtrim($basePath, '/').'/api',
             'loginUrl' => route('admin.login'),

@@ -30,6 +30,7 @@ use WebtopUs\Admin\Http\Controllers\ReorderController;
 use WebtopUs\Admin\Http\Controllers\ResourceController;
 use WebtopUs\Admin\Http\Controllers\ScreenViewController;
 use WebtopUs\Admin\Http\Controllers\SystemInfoController;
+use WebtopUs\Admin\Http\Controllers\ToolController;
 use WebtopUs\Admin\Http\Controllers\TrashController;
 
 Route::controller(AccountController::class)
@@ -78,6 +79,9 @@ Route::controller(BackupController::class)
         Route::get('{backupDisk}/{backupFile}/download', 'download')->middleware('throttle:30,1')->name('download');
         Route::delete('{backupDisk}/{backupFile}', 'destroy')->middleware('throttle:30,1')->name('destroy');
     });
+
+Route::get('tools', [ToolController::class, 'index'])->name('tools.index');
+Route::post('tools/{tool}', [ToolController::class, 'run'])->where('tool', '[a-z0-9]+(?:[-_][a-z0-9]+)*')->middleware('throttle:20,1')->name('tools.run');
 
 Route::get('system-info', [SystemInfoController::class, 'show'])->middleware('throttle:60,1')->name('system-info');
 Route::get('system-info/updates', [SystemInfoController::class, 'updates'])->middleware('throttle:60,1')->name('system-info.updates');

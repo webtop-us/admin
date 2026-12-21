@@ -203,6 +203,8 @@ export interface AdminConfig {
     logs: { delete: boolean } | null;
     /** The backups screen, or null when admin.backups is off, spatie/laravel-backup is missing, or the user may not open it. */
     backups?: { create: boolean; delete: boolean } | null;
+    /** The Tools screen, or null when admin.tools is off or the user may not open it. */
+    tools?: { run: boolean } | null;
     /** Whether the top bar has the system information button, which every admin gets while roles are off, and only super admins while they are on. */
     systemInfo?: boolean;
     /** The sidebar's groups, in order. The sidebar leaves out those holding nothing the user may open. */
@@ -289,6 +291,42 @@ export interface LogFile {
     name: string;
     size: number;
     modified_at: string;
+}
+
+/** A button on the Tools screen. The server runs it by its key. */
+export interface ToolDefinition {
+    key: string;
+    label: string;
+    description: string | null;
+    /** The heading it is listed under. */
+    group: string;
+    icon: string;
+    /** The question asked before it runs, or null to run at once. */
+    confirm: string | null;
+    dangerous: boolean;
+}
+
+/** A line of the Tools screen's status, such as whether the routes are cached. */
+export interface ToolStatus {
+    key: string;
+    label: string;
+    value: string;
+    tone: 'on' | 'off' | 'warning' | null;
+}
+
+/** The Tools screen: the tools shown now, the status, and the link past maintenance mode while it is on. */
+export interface ToolListing {
+    data: ToolDefinition[];
+    status: ToolStatus[];
+    maintenance_bypass_url: string | null;
+    abilities: { run: boolean };
+}
+
+/** What a tool did. A failed tool still answers 200, with failed set. */
+export interface ToolRunResult {
+    failed: boolean;
+    message: string | null;
+    output: string | null;
 }
 
 /** What a new backup holds. */

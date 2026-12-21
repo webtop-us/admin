@@ -477,6 +477,35 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Tools
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, a Tools screen in the sidebar runs common Artisan
+    | commands from the browser: building and clearing the config, route,
+    | view and event caches, clearing the application cache, restarting
+    | queue workers, linking public storage, and turning maintenance mode
+    | on and off. Add tools of your own with Admin::tools(). The browser only
+    | names a tool, so it can never run any other command.
+    |
+    | List the keys of built-in tools to leave out in except, such as
+    | ['maintenance-on', 'maintenance-off'].
+    |
+    | While roles are off, every admin may use it, unless you define the
+    | viewAdminTools and runAdminTools gates. While roles are on, the View
+    | tools and Run tools permissions also decide, which only super admins
+    | hold until you give them to a role. A tool only changes the server
+    | that answers the request, so on several servers, run these commands in
+    | your deploys.
+    |
+    */
+
+    'tools' => [
+        'enabled' => (bool) env('ADMIN_TOOLS', false),
+        'except' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | System information
     |--------------------------------------------------------------------------
     |

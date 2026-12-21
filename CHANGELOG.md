@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+
+- A Tools screen, turned on with `ADMIN_TOOLS=true`, that runs common Artisan commands from the admin: cache everything or clear every cache, build or clear the config, route, view and event caches one at a time, clear the application cache, restart the queue workers, link public storage, and turn maintenance mode on and off. A status card shows which caches are built, the cache store and queue connection, the storage link and maintenance mode. Every admin may use it while roles are off, unless you define the `viewAdminTools` and `runAdminTools` gates. While roles are on, it needs the new View tools and Run tools permissions, which only super admins hold until you give them to a role.
+- Turning maintenance mode on from the Tools screen keeps your own browser working, and shows a link that lets other browsers in.
+- `Admin::tools()` adds buttons of your own to the Tools screen, with `Tool::make()`: run an Artisan command with `command()`, or any code with `handle()`, and ask first with `confirm()`. `tools.except` leaves out built-in tools.
+- `admin:doctor` warns when the Tools screen is on and your code calls `env()` outside config files, which returns null once the config is cached, or when `bootstrap/cache` is not writable.
+
+### Upgrading
+
+Run `php artisan vendor:publish --tag=admin-assets --force` for the new screen. A published `config/admin.php` needs no change: the `tools` settings come from the package until you add them.
+
 ## 1.1.0
 
 ### Added

@@ -33,6 +33,7 @@ use WebtopUs\Admin\Roles\HoldsAdminRoles;
 use WebtopUs\Admin\Roles\Roles;
 use WebtopUs\Admin\Support\LegacyNamespace;
 use WebtopUs\Admin\Support\Turnstile;
+use WebtopUs\Admin\Tools\Tools;
 use WebtopUs\Admin\Widgets\Widget;
 
 /**
@@ -61,6 +62,7 @@ class Doctor
             $this->check('roles', 'Setup', 'Roles are set up, or off', fn (): array => $this->checkRoles()),
             $this->check('turnstile', 'Setup', 'Cloudflare Turnstile is set up, or off', fn (): array => $this->checkTurnstile()),
             $this->check('backups', 'Setup', 'Backups are set up, or off', fn (): array => $this->checkBackups()),
+            $this->check('tools', 'Setup', 'The Tools screen can run its commands, or is off', fn (): array => $this->checkTools()),
             $this->check('namespace', 'Setup', "Your code uses the package's current class names", fn (): array => $this->checkLegacyNamespace()),
             $this->check('maps', 'Setup', 'The map providers of address and location fields are set up', fn (): array => $this->checkMaps($resources['resources'])),
             $this->check('discovery', 'Resources', 'Every resource class is registered', fn (): array => $this->checkDiscovery($resources['resources'])),
@@ -289,6 +291,57 @@ class Doctor
 
         if ($connection === 'sync') {
             $findings[] = Finding::warning('Backups run on the sync queue connection, so a backup started from the admin runs while the admin waits, and a large one can hit the web server\'s timeout.', 'Run a queue worker and set ADMIN_BACKUPS_CONNECTION, or QUEUE_CONNECTION, to a real queue.');
+        }
+
+        return $findings;
+    }
+
+    /**
+     * The Tools screen runs Artisan as the web server's user, so the cache folder must be writable by it,
+     * and caching the config from it breaks code that calls env() outside config files.
+     *
+     * @return list<Finding>
+     */
+    private function checkTools(): array
+    {
+        if (! Tools::isEnabled()) {
+            return [];
+        }
+
+        $findings = [];
+        $unknown = array_values(array_diff(array_filter((array) config('admin.tools.except'), is_string(...)), Tools::BUILT_IN));
+
+        if ($unknown !== []) {
+            $findings[] = Finding::warning('admin.tools.except names tools that are not built in: '.implode(', ', $unknown).'.', 'Use the keys of built-in tools, such as maintenance-on. Leave out your own tools by not registering them.');
+        }
+
+        $cacheFolder = app()->bootstrapPath('cache');
+
+        if (! is_writable($cacheFolder)) {
+            $findings[] = Finding::warning("{$this->relativePath($cacheFolder)} is not writable by this user, so the cache tools fail if the web server runs as it.", 'Give the web server\'s user write access to bootstrap/cache, as php artisan optimize needs on deploy.');
+        }
+
+        $callers = [];
+
+        foreach ([app_path(), base_path('routes')] as $folder) {
+            if (! $this->files->isDirectory($folder)) {
+                continue;
+            }
+
+            foreach ($this->files->allFiles($folder) as $file) {
+                if (str_ends_with($file->getFilename(), '.php') && preg_match('/(?<![\w>:$\\\\])env\s*\(/', $file->getContents()) === 1) {
+                    $callers[] = $this->relativePath($file->getPathname());
+                }
+            }
+        }
+
+        sort($callers);
+
+        if ($callers !== []) {
+            $findings[] = Finding::warning(
+                count($callers).' '.(count($callers) === 1 ? 'file calls' : 'files call').' env() outside config files, which returns null once the config is cached from the Tools screen: '.implode(', ', array_slice($callers, 0, 10)).(count($callers) > 10 ? ', and '.(count($callers) - 10).' more' : '').'.',
+                'Read the value in a config file, and use config() in your code.',
+            );
         }
 
         return $findings;

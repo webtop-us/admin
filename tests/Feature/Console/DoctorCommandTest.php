@@ -370,3 +370,36 @@ describe('maps', function () {
         'tiles without {z}' => [['admin.maps.providers.osm.tiles' => 'https://tiles.example.test/map.png'], 'has no {z}'],
     ]);
 });
+
+describe('tools', function () {
+    it('passes while the Tools screen is off, and with nothing wrong', function () {
+        configureHostApplication();
+
+        expect(runDoctor()['checks']['tools']['passed'])->toBeTrue();
+
+        config()->set('admin.tools.enabled', true);
+
+        expect(runDoctor()['checks']['tools']['passed'])->toBeTrue();
+    });
+
+    it('warns about env() calls outside config files and unknown keys in except', function () {
+        configureHostApplication();
+        config()->set(['admin.tools.enabled' => true, 'admin.tools.except' => ['maintenance-on', 'sitemap']]);
+        File::ensureDirectoryExists(app_path('Admin'));
+        File::put(app_path('Admin/ReadsEnv.php'), "<?php\n\nnamespace App\\Admin;\n\nfinal class ReadsEnv\n{\n    public function key(): ?string\n    {\n        return env('SHOP_KEY');\n    }\n\n    public function other(): ?string\n    {\n        return \$this->env('X').Str::env('Y');\n    }\n}\n");
+        File::put(app_path('Admin/UsesConfig.php'), "<?php\n\nnamespace App\\Admin;\n\nfinal class UsesConfig\n{\n    public function key(): mixed\n    {\n        return \$this->environment('x').app()->env('y');\n    }\n}\n");
+
+        try {
+            $check = runDoctor()['checks']['tools'];
+
+            expect($check['passed'])->toBeFalse()
+                ->and(findingMessages($check))
+                ->toContain('1 file calls env() outside config files')
+                ->toContain('app/Admin/ReadsEnv.php')
+                ->not->toContain('UsesConfig')
+                ->toContain('admin.tools.except names tools that are not built in: sitemap.');
+        } finally {
+            File::deleteDirectory(app_path('Admin'));
+        }
+    });
+});

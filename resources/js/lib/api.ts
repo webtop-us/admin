@@ -1,5 +1,5 @@
 import { t } from '@/lib/i18n';
-import type { Account, AccountResult, ActionForm, ActionResult, AdminRecord, AuditEntry, Backup, BackupContents, BackupListing, GlobalSearchGroup, FieldDefinition, FieldOption, FieldOptionPage, FileUpload, LibraryItem, LibraryPage, LogEntry, LogFile, PackageUpdate, PaginatedRecords, Place, ResourceDefinition, SecurityReport, SystemInfo, TwoFactorResult, TwoFactorSetup, WidgetDefinition } from '@/types';
+import type { Account, AccountResult, ActionForm, ActionResult, AdminRecord, AuditEntry, Backup, BackupContents, BackupListing, GlobalSearchGroup, FieldDefinition, FieldOption, FieldOptionPage, FileUpload, LibraryItem, LibraryPage, LogEntry, LogFile, PackageUpdate, PaginatedRecords, Place, ResourceDefinition, SecurityReport, SystemInfo, ToolListing, ToolRunResult, TwoFactorResult, TwoFactorSetup, WidgetDefinition } from '@/types';
 
 export class ApiError extends Error {
     constructor(
@@ -655,6 +655,15 @@ export const api = {
 
     deleteLogFile(file: string): Promise<void> {
         return request<void>(`/logs/${encodeURIComponent(file)}`, { method: 'DELETE' });
+    },
+
+    tools(): Promise<ToolListing> {
+        return request<ToolListing>('/tools');
+    },
+
+    /** Run a tool by its key. A failed tool still resolves, with failed set. */
+    runTool(key: string): Promise<ToolRunResult> {
+        return request<ToolRunResult>(`/tools/${encodeURIComponent(key)}`, { method: 'POST' });
     },
 
     backups(): Promise<BackupListing> {

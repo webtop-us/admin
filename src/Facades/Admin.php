@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Facade;
 use WebtopUs\Admin\Admin as AdminManager;
 use WebtopUs\Admin\Navigation\NavigationGroup;
 use WebtopUs\Admin\Resource as AdminResource;
+use WebtopUs\Admin\Tools\Tool;
 
 /**
  * @method static AdminManager resources(array<int, class-string<AdminResource>> $resources)
@@ -13,6 +14,8 @@ use WebtopUs\Admin\Resource as AdminResource;
  * @method static AdminResource|null findResource(string $uriKey)
  * @method static AdminManager navigationGroups(array<int, NavigationGroup> $groups)
  * @method static array<int, NavigationGroup> navigationGroupsFor(array<int, string> $keys)
+ * @method static AdminManager tools(array<int, Tool> $tools)
+ * @method static list<Tool> registeredTools()
  * @method static AdminManager script(string $name, string $source)
  * @method static AdminManager style(string $name, string $source)
  * @method static array<int, string> scriptUrls()

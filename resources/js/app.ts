@@ -36,6 +36,7 @@ import AccountPage from '@/pages/AccountPage.vue';
 import DashboardPage from '@/pages/DashboardPage.vue';
 import BackupsPage from '@/pages/BackupsPage.vue';
 import LogsPage from '@/pages/LogsPage.vue';
+import ToolsPage from '@/pages/ToolsPage.vue';
 import NotFoundPage from '@/pages/NotFoundPage.vue';
 import ResourceScreen from '@/pages/ResourceScreen.vue';
 import { registerWidget } from '@/widgets/registry';
@@ -99,6 +100,7 @@ const createAdminRouter = () =>
             { path: '/account', name: 'account', component: AccountPage },
             { path: '/logs/:file?', name: 'logs', component: LogsPage },
             { path: '/backups', name: 'backups', component: BackupsPage },
+            { path: '/tools', name: 'tools', component: ToolsPage },
             { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundPage },
         ],
     });

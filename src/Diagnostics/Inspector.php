@@ -20,6 +20,7 @@ use WebtopUs\Admin\Resource as AdminResource;
 use WebtopUs\Admin\Roles\Roles;
 use WebtopUs\Admin\Support\SystemInfo;
 use WebtopUs\Admin\Support\Turnstile;
+use WebtopUs\Admin\Tools\Tools;
 use WebtopUs\Admin\Widgets\Widget;
 
 /**
@@ -265,6 +266,7 @@ class Inspector
             'logs' => (bool) config('admin.logs.enabled'),
             'backups' => (bool) config('admin.backups.enabled'),
             'system_info' => SystemInfo::isEnabled(),
+            'tools' => Tools::isEnabled(),
             'rich_text_editor' => config('admin.rich_text.editor'),
         ];
     }

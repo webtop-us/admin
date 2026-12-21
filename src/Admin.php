@@ -9,6 +9,7 @@ use ReflectionClass;
 use WebtopUs\Admin\Navigation\NavigationGroup;
 use WebtopUs\Admin\Resource as AdminResource;
 use WebtopUs\Admin\Roles\Roles;
+use WebtopUs\Admin\Tools\Tool;
 
 class Admin
 {
@@ -20,6 +21,9 @@ class Admin
 
     /** @var array<string, NavigationGroup> */
     private array $navigationGroups = [];
+
+    /** @var array<string, Tool> */
+    private array $tools = [];
 
     /** @var array<string, string> */
     private array $scripts = [];
@@ -116,6 +120,31 @@ class Admin
     public function declaresPermission(string $name): bool
     {
         return isset($this->permissions[$name]);
+    }
+
+    /**
+     * Add tools of the host's own to the Tools screen, after the built-in ones. Registering a key again replaces that tool,
+     * and a built-in key replaces the built-in tool.
+     *
+     * @param  array<int, Tool>  $tools
+     */
+    public function tools(array $tools): static
+    {
+        foreach ($tools as $tool) {
+            $this->tools[$tool->key] = $tool;
+        }
+
+        return $this;
+    }
+
+    /**
+     * Get the host's tools, in the order they were registered.
+     *
+     * @return list<Tool>
+     */
+    public function registeredTools(): array
+    {
+        return array_values($this->tools);
     }
 
     /**

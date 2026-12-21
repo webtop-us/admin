@@ -2,6 +2,7 @@
 
 namespace WebtopUs\Admin;
 
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Route as RouteDefinition;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,7 @@ use WebtopUs\Admin\Models\AdminUser;
 use WebtopUs\Admin\Resource as AdminResource;
 use WebtopUs\Admin\Roles\Roles;
 use WebtopUs\Admin\Support\Trash;
+use WebtopUs\Admin\Tools\Tools;
 
 class AdminServiceProvider extends ServiceProvider
 {
@@ -106,6 +108,9 @@ class AdminServiceProvider extends ServiceProvider
         $this->defineRouteBindings();
         $this->defineRoutes();
 
+        // Laravel checks the maintenance bypass cookie before the web group decrypts cookies, so the one the Tools screen sets must stay unencrypted.
+        EncryptCookies::except('laravel_maintenance');
+
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'admin');
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'admin');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
@@ -146,6 +151,8 @@ class AdminServiceProvider extends ServiceProvider
      *
      * viewAdminBackups opens the backups screen and downloads backups, createAdminBackups starts one, and deleteAdminBackups deletes them.
      *
+     * viewAdminTools opens the Tools screen, and runAdminTools runs its tools.
+     *
      * manageAdminUsers allows the Admin users screen while admin.roles is off and the user model has no policy.
      */
     private function defineGate(): void
@@ -170,7 +177,7 @@ class AdminServiceProvider extends ServiceProvider
             Gate::define(LogFiles::DELETE_GATE, fn (mixed $user): bool => $user instanceof AdminUser);
         }
 
-        foreach ([Backups::VIEW_GATE, Backups::CREATE_GATE, Backups::DELETE_GATE] as $gate) {
+        foreach ([Backups::VIEW_GATE, Backups::CREATE_GATE, Backups::DELETE_GATE, Tools::VIEW_GATE, Tools::RUN_GATE] as $gate) {
             if (! Gate::has($gate)) {
                 Gate::define($gate, fn (mixed $user): bool => $user instanceof AdminUser);
             }
@@ -185,6 +192,8 @@ class AdminServiceProvider extends ServiceProvider
                 Backups::VIEW_GATE => Roles::VIEW_BACKUPS,
                 Backups::CREATE_GATE => Roles::CREATE_BACKUPS,
                 Backups::DELETE_GATE => Roles::DELETE_BACKUPS,
+                Tools::VIEW_GATE => Roles::VIEW_TOOLS,
+                Tools::RUN_GATE => Roles::RUN_TOOLS,
             ][$ability] ?? null;
 
             return $permission !== null && Roles::isEnabled() && ! Roles::grants($user, $permission) ? false : null;

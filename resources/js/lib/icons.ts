@@ -62,6 +62,7 @@ import {
     Truck,
     Upload,
     Users,
+    Wrench,
     X,
 } from 'lucide-vue-next';
 import { defineComponent, h, ref, type Component } from 'vue';
@@ -135,6 +136,7 @@ const icons: Record<string, Component> = {
     truck: Truck,
     upload: Upload,
     users: Users,
+    wrench: Wrench,
     x: X,
 };
 
