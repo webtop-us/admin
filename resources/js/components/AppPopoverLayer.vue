@@ -99,12 +99,14 @@ onBeforeUnmount(() => follow(false));
         <!--
             Pointer presses inside stop here, so the outside-press checks of a popover holding this dropdown,
             such as the inline editor, never see presses in the teleported panel.
+            The frame scrolls, so it would clip the panel's own shadow. It draws the shadow itself, as a filter,
+            which follows the panel's shape where the panel is narrower than the frame.
         -->
         <div
             v-if="floating"
             v-show="open"
             ref="frame"
-            class="fixed flex w-max flex-col overflow-y-auto"
+            class="fixed flex w-max flex-col overflow-y-auto [filter:var(--admin-overlay-filter)] *:shadow-none"
             :class="level === 'control' ? 'z-[60]' : 'z-50'"
             :style="position"
             data-popover-frame

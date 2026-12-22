@@ -35,6 +35,8 @@ const props = withDefaults(
         align?: 'start' | 'end';
         /** Drops the border in single mode, for controls that stand off the page by their surface and shadow alone. An invalid value still shows the danger border. */
         borderless?: boolean;
+        /** Classes that replace the control's own look in single mode, such as `admin-topbar-button`. */
+        triggerClass?: string;
     }>(),
     { clearable: true, align: 'start' },
 );
@@ -381,8 +383,13 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOnOutside
             :aria-describedby="describedBy"
             :aria-invalid="invalid || undefined"
             :disabled="disabled"
-            class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border bg-surface px-3 py-2 text-left text-sm disabled:cursor-default disabled:bg-canvas disabled:text-muted aria-invalid:border-danger"
-            :class="[hasValue ? 'text-ink' : 'text-muted', borderless ? 'border-transparent shadow-control' : 'border-line']"
+            :class="
+                triggerClass ?? [
+                    'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border bg-surface px-3 py-2 text-left text-sm disabled:cursor-default disabled:bg-canvas disabled:text-muted aria-invalid:border-danger',
+                    hasValue ? 'text-ink' : 'text-muted',
+                    borderless ? 'border-transparent shadow-control' : 'border-line',
+                ]
+            "
             @click="isOpen ? close() : open()"
             @keydown="onTriggerKeydown"
         >

@@ -220,7 +220,7 @@ window.Admin.slot('sidebar.after-nav', ReportsLink);
 | Slot point | Where | Props |
 | --- | --- | --- |
 | `sidebar.before-nav`, `sidebar.after-nav`, `sidebar.footer` | Around the resource menu | None |
-| `topbar.start`, `topbar.end` | After the breadcrumbs, before the language switcher | None |
+| `topbar.start`, `topbar.end` | After the breadcrumbs, before the language switcher. Give a button or link the class `admin-topbar-button` to match the bar's own | None |
 | `dashboard.actions`, `dashboard.start`, `dashboard.end` | Dashboard | None |
 | `index.actions`, `index.before-table` | List page | `resource` |
 | `detail.actions`, `detail.after-fields` | Record page | `resource`, `record` |

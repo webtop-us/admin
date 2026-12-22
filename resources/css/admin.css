@@ -41,6 +41,7 @@
     --admin-control-shadow: 0 1px 2px rgb(20 36 58 / 0.05);
     --admin-card-shadow: 0 1px 2px rgb(20 36 58 / 0.04);
     --admin-overlay-shadow: 0 2px 6px rgb(20 36 58 / 0.06), 0 12px 32px rgb(20 36 58 / 0.12);
+    --admin-overlay-filter: drop-shadow(0 2px 6px rgb(20 36 58 / 0.06)) drop-shadow(0 12px 32px rgb(20 36 58 / 0.12));
     --admin-edge-shadow: rgb(20 36 58 / 0.16);
 }
 
@@ -82,6 +83,7 @@
     --admin-control-shadow: none;
     --admin-card-shadow: none;
     --admin-overlay-shadow: 0 4px 12px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.4);
+    --admin-overlay-filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.35)) drop-shadow(0 16px 40px rgb(0 0 0 / 0.4));
     --admin-edge-shadow: rgb(0 0 0 / 0.55);
 }
 
@@ -124,6 +126,7 @@
         --admin-control-shadow: none;
         --admin-card-shadow: none;
         --admin-overlay-shadow: 0 4px 12px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.4);
+        --admin-overlay-filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.35)) drop-shadow(0 16px 40px rgb(0 0 0 / 0.4));
         --admin-edge-shadow: rgb(0 0 0 / 0.55);
     }
 }
@@ -191,6 +194,30 @@
         .admin-pop-in {
             animation: admin-pop-in 180ms ease-out;
         }
+    }
+}
+
+/* The topbar's buttons: no border or fill until hovered, focused or open. Components in the topbar's slot points can use it too. */
+@layer components {
+    .admin-topbar-button {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.375rem;
+        height: 2.375rem;
+        border-radius: 0.5rem;
+        color: var(--admin-muted);
+        cursor: pointer;
+        transition:
+            background-color 150ms,
+            color 150ms;
+    }
+
+    .admin-topbar-button:hover,
+    .admin-topbar-button[aria-haspopup][aria-expanded='true'] {
+        background-color: var(--admin-raised);
+        color: var(--admin-ink);
     }
 }
 

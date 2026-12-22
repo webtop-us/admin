@@ -354,7 +354,7 @@ onBeforeUnmount(() => {
                         class="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-sidebar-active hover:text-sidebar-strong"
                         :class="{
                             'text-sidebar-strong': entry.active,
-                            'md:justify-center': collapsed,
+                            'md:relative md:justify-center': collapsed,
                             'md:bg-sidebar-active md:font-medium': collapsed && entry.active,
                             'md:bg-sidebar-active': collapsed && flyout?.key === entry.group.key,
                         }"
@@ -369,10 +369,12 @@ onBeforeUnmount(() => {
                     >
                         <component :is="icon(entry.group.icon)" class="size-4 flex-none" aria-hidden="true" />
                         <span class="min-w-0 flex-1 truncate" :class="{ 'md:sr-only': collapsed }">{{ entry.group.label }}</span>
+                        <!-- Collapsed, a small arrow beside the icon points at where the flyout opens. It is out of the flow, so the icon stays centred. -->
                         <component
                             :is="icon('chevron-down')"
                             class="size-4 flex-none opacity-70 transition-transform duration-150 motion-reduce:transition-none"
-                            :class="{ '-rotate-90': !isGroupOpen(entry.group), 'md:hidden': collapsed }"
+                            :class="{ '-rotate-90': !isGroupOpen(entry.group), 'md:absolute md:right-0.5 md:size-2.5 md:-rotate-90': collapsed }"
+                            data-sidebar-group-arrow
                             aria-hidden="true"
                         />
                     </button>
@@ -396,8 +398,8 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
             </template>
-            <!-- Tools, Backups and Logs, under a heading of their own. While collapsed, only the gap above sets them apart. -->
-            <div v-if="systemItems.length > 0" class="mt-4 flex flex-col gap-0.5" role="group" :aria-label="t('navigation_system')" data-sidebar-system>
+            <!-- Tools, Backups and Logs, under a heading of their own. While collapsed, a line takes the place of the heading. -->
+            <div v-if="systemItems.length > 0" class="mt-4 flex flex-col gap-0.5" :class="{ 'md:mt-3 md:border-t md:border-sidebar-active md:pt-3': collapsed }" role="group" :aria-label="t('navigation_system')" data-sidebar-system>
                 <p class="truncate px-3 pb-1 text-xs font-semibold tracking-wide text-sidebar-strong uppercase" :class="{ 'md:hidden': collapsed }" aria-hidden="true">{{ t('navigation_system') }}</p>
                 <RouterLink
                     v-for="item in systemItems"

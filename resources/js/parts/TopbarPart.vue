@@ -34,8 +34,8 @@ defineEmits<{ 'toggle-theme': [] }>();
 
 <template>
     <!-- A floating panel. The layout keeps it in view and gives it the gap around it. -->
-    <header class="flex items-center gap-2 rounded-2xl bg-surface px-3 py-2 text-sm shadow-panel sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4 md:px-4">
-        <div class="flex min-w-0 flex-1 items-center gap-4">
+    <header class="flex items-center gap-0.5 rounded-2xl bg-surface px-3 py-2 text-sm shadow-panel sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4 md:gap-3 md:px-4 lg:gap-4">
+        <div class="flex min-w-0 flex-1 items-center gap-2">
             <!-- The button that opens the drawer, shown below the md breakpoint. Keep it in a replaced topbar. -->
             <slot name="menu-button" />
 
@@ -62,7 +62,8 @@ defineEmits<{ 'toggle-theme': [] }>();
             <AppGlobalSearch />
         </div>
 
-        <div class="flex flex-none items-center justify-end gap-2">
+        <!-- Borderless buttons in a tight group, so the search stays the strongest control. The negative margin puts the last icon, not its box, in line with the bar's padding. -->
+        <div class="-mr-1.5 flex flex-none items-center justify-end gap-0.5">
             <AppSlot name="topbar.end" />
 
             <!-- Draws nothing while admin.site_url is off. -->
@@ -75,13 +76,13 @@ defineEmits<{ 'toggle-theme': [] }>();
 
             <button
                 type="button"
-                class="inline-flex size-[2.375rem] flex-none cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-muted shadow-control transition-colors hover:bg-raised hover:text-ink"
+                class="admin-topbar-button"
                 :aria-label="t('toggle_theme')"
                 :title="t('toggle_theme')"
                 data-theme-toggle
                 @click="$emit('toggle-theme')"
             >
-                <component :is="icon(theme === 'dark' ? 'sun' : 'moon')" class="size-4" aria-hidden="true" />
+                <component :is="icon(theme === 'dark' ? 'sun' : 'moon')" class="size-[1.125rem]" aria-hidden="true" />
             </button>
         </div>
     </header>

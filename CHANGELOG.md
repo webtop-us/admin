@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.2
+
+### Added
+
+- The `admin-topbar-button` class, for buttons and links of your own in the `topbar.start` and `topbar.end` slot points.
+
+### Changed
+
+- The top bar's buttons, including the one that collapses the sidebar, share one borderless style and sit closer together, and the language selector shows the language's code, such as EN, instead of its name.
+- While the sidebar is collapsed to icons, a small arrow marks the groups, which open a menu, and a line sets Tools, Backups and Logs apart.
+
+### Fixed
+
+- The top bar no longer runs off the screen at tablet widths.
+- Dropdowns on phones, such as the language list and system information, have their shadow again.
+
+### Upgrading
+
+Run `php artisan vendor:publish --tag=admin-assets --force` for the new top bar. A `topbar` part published before this version keeps its own bordered theme button and spacing until you publish it again. A published `sidebar` part needs publishing again for the arrows and the line.
+
 ## 1.2.1
 
 ### Added

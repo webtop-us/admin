@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
                         <button
                             ref="menuButton"
                             type="button"
-                            class="-ml-1.5 flex-none rounded-md p-1.5 text-ink hover:bg-raised md:hidden"
+                            class="admin-topbar-button -ml-2 md:hidden"
                             :aria-expanded="isMenuOpen"
                             aria-controls="admin-navigation"
                             :aria-label="t('menu')"
@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
                         <button
                             v-if="canCollapseSidebar"
                             type="button"
-                            class="-ml-1.5 hidden flex-none cursor-pointer rounded-md p-1.5 text-ink hover:bg-raised md:inline-flex"
+                            class="admin-topbar-button -ml-2 hidden md:inline-flex"
                             :aria-expanded="!isSidebarCollapsed"
                             aria-controls="admin-navigation"
                             :aria-label="isSidebarCollapsed ? t('expand_sidebar') : t('collapse_sidebar')"
@@ -303,8 +303,8 @@ onBeforeUnmount(() => {
                             data-sidebar-toggle
                             @click="toggleSidebar"
                         >
-                            <PanelLeftOpen v-if="isSidebarCollapsed" class="size-5" aria-hidden="true" />
-                            <PanelLeftClose v-else class="size-5" aria-hidden="true" />
+                            <PanelLeftOpen v-if="isSidebarCollapsed" class="size-[1.125rem]" aria-hidden="true" />
+                            <PanelLeftClose v-else class="size-[1.125rem]" aria-hidden="true" />
                         </button>
                     </template>
                 </component>

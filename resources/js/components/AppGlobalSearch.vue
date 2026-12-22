@@ -230,13 +230,13 @@ onBeforeUnmount(() => {
         <button
             ref="trigger"
             type="button"
-            class="flex size-[2.375rem] flex-none cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-surface text-sm text-muted shadow-control transition-colors hover:bg-raised hover:text-ink sm:h-auto sm:w-64 sm:justify-start sm:border-0 sm:bg-canvas sm:px-3 sm:hover:bg-line-soft sm:shadow-none sm:py-2 lg:w-96"
+            class="admin-topbar-button gap-2 text-sm sm:w-64 sm:justify-start sm:bg-canvas sm:px-3 sm:hover:bg-line-soft md:w-40 lg:w-80 xl:w-96"
             :aria-label="t('global_search')"
             :aria-keyshortcuts="isMac ? 'Meta+K' : 'Control+K'"
             data-global-search
             @click="open"
         >
-            <Search class="size-5 flex-none sm:size-4" aria-hidden="true" />
+            <Search class="size-[1.125rem] flex-none sm:size-4" aria-hidden="true" />
             <span class="hidden flex-1 text-left sm:inline">{{ t('global_search_placeholder') }}</span>
             <kbd class="hidden rounded border border-line bg-raised px-1.5 font-sans text-xs leading-4 text-muted sm:inline" aria-hidden="true">{{ shortcut }}</kbd>
         </button>

@@ -196,7 +196,7 @@ onBeforeUnmount(() => closePanel(false));
         <button
             ref="button"
             type="button"
-            class="inline-flex size-[2.375rem] cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-muted shadow-control transition-colors hover:bg-raised hover:text-ink"
+            class="admin-topbar-button"
             :aria-label="t('system_info')"
             :title="t('system_info')"
             aria-haspopup="dialog"
@@ -204,7 +204,7 @@ onBeforeUnmount(() => closePanel(false));
             :aria-controls="isOpen ? panelId : undefined"
             @click="togglePanel"
         >
-            <Info class="size-4" aria-hidden="true" />
+            <Info class="size-[1.125rem]" aria-hidden="true" />
         </button>
 
         <AppPopoverLayer v-slot="{ floating }" :open="isOpen" :anchor="wrapper" level="menu">

@@ -12,11 +12,11 @@ const siteUrl = window.AdminConfig.siteUrl ?? null;
         :href="siteUrl"
         target="_blank"
         rel="noopener"
-        class="inline-flex size-[2.375rem] flex-none cursor-pointer items-center justify-center rounded-md border border-line bg-surface text-muted shadow-control transition-colors hover:bg-raised hover:text-ink"
+        class="admin-topbar-button"
         :aria-label="`${t('view_site')} ${t('opens_in_new_tab')}`"
         :title="t('view_site')"
         data-site-link
     >
-        <ExternalLink class="size-4" aria-hidden="true" />
+        <ExternalLink class="size-[1.125rem]" aria-hidden="true" />
     </a>
 </template>
