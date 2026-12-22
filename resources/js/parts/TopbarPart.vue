@@ -1,7 +1,8 @@
-<!-- The bar above every screen. It has the breadcrumbs, the search, system information, language and theme. The user and Log out are at the bottom of the sidebar. -->
+<!-- The bar above every screen. It has the breadcrumbs, the search, the link to the site, system information, language and theme. The user and Log out are at the bottom of the sidebar. -->
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import AppGlobalSearch from '@/components/AppGlobalSearch.vue';
+import AppSiteLink from '@/components/AppSiteLink.vue';
 import AppSlot from '@/components/AppSlot.vue';
 import AppSystemInfo from '@/components/AppSystemInfo.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
@@ -63,6 +64,9 @@ defineEmits<{ 'toggle-theme': [] }>();
 
         <div class="flex flex-none items-center justify-end gap-2">
             <AppSlot name="topbar.end" />
+
+            <!-- Draws nothing while admin.site_url is off. -->
+            <AppSiteLink />
 
             <!-- Draws nothing for admins who may not open it. -->
             <AppSystemInfo />

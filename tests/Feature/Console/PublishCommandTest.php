@@ -299,7 +299,7 @@ it('removes every internal import from every published field', function () {
 
 it('lists the screen parts with their descriptions', function () {
     artisan('admin:publish', ['--list' => true])
-        ->expectsOutputToContain('The sidebar, with the app name, the resource menu with its groups, and the user and Log out at the bottom')
+        ->expectsOutputToContain('The sidebar, with the app name, the resource menu with its groups, Tools, Backups and Logs under a System heading, and the user and Log out at the bottom')
         ->expectsOutputToContain('parts/form-footer')
         ->assertSuccessful();
 });
@@ -338,7 +338,7 @@ it('takes every import of every published part from window.Admin', function () {
         }
     }
 
-    expect(File::get(resource_path('admin/parts/TopbarPart.vue')))->toContain('const { AppGlobalSearch, AppSlot, AppSystemInfo, LocaleSwitcher, RouterLink, icon, t } = window.Admin;')
+    expect(File::get(resource_path('admin/parts/TopbarPart.vue')))->toContain('const { AppGlobalSearch, AppSiteLink, AppSlot, AppSystemInfo, LocaleSwitcher, RouterLink, icon, t } = window.Admin;')
         ->and(File::get(resource_path('admin/parts/FormTabsPart.vue')))->toContain("import { computed, nextTick } from 'vue';\nconst { AppSelect, t } = window.Admin;");
 });
 

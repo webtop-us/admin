@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.1
+
+### Added
+
+- A View site button in the top bar, which opens your site's main page in a new tab. `ADMIN_SITE_URL` (`admin.site_url`) points it at another page or a full address, and `ADMIN_SITE_URL=false` hides it. An admin on a domain of its own links to `APP_URL`.
+- `window.Admin.AppSiteLink`, the button itself, for published `topbar` parts.
+
+### Changed
+
+- Tools, Backups and Logs have a System heading above them at the end of the sidebar's menu. They are marked `system: true` in the `items` of the `sidebar` part. A sidebar published before this version lists them without the heading.
+
+### Upgrading
+
+Run `php artisan vendor:publish --tag=admin-assets --force` for the new button and sidebar. A published `config/admin.php` needs no change. A `topbar` part published before this version needs `<AppSiteLink />` added, taken from `window.Admin`.
+
 ## 1.2.0
 
 ### Added

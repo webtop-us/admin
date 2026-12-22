@@ -11,6 +11,8 @@ return [
     'empty' => '—',
     'opens_in_new_tab' => '(öffnet in einem neuen Tab)',
     'required' => '(Pflichtfeld)',
+    'navigation_system' => 'System',
+    'view_site' => 'Website ansehen',
     'toggle_theme' => 'Zwischen hell und dunkel wechseln',
     'breadcrumb' => 'Brotkrümelnavigation',
     'yes' => 'Ja',

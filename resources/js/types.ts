@@ -207,6 +207,8 @@ export interface AdminConfig {
     tools?: { run: boolean } | null;
     /** Whether the top bar has the system information button, which every admin gets while roles are off, and only super admins while they are on. */
     systemInfo?: boolean;
+    /** The host's public site, which the top bar's View site button opens, or null for no button. */
+    siteUrl?: string | null;
     /** The sidebar's groups, in order. The sidebar leaves out those holding nothing the user may open. */
     navigationGroups?: NavigationGroup[];
     /** Set while a super admin is logged in as this admin, with the super admin's name for the way back, and this admin's email. */
@@ -673,6 +675,7 @@ declare global {
             AppPopoverLayer: import('vue').Component;
             AppSelect: import('vue').Component;
             AppSlot: import('vue').Component;
+            AppSiteLink: import('vue').Component;
             AppSystemInfo: import('vue').Component;
             AppWidgetGrid: import('vue').Component;
             editor: (name: string, editor: import('vue').Component | RichTextEditorAdapter) => void;

@@ -31,6 +31,7 @@ Change behaviour in this order, and stop at the first that works: the resource c
 | `maps.providers.google.browser_key`, `maps.providers.google.map_id` | `ADMIN_GOOGLE_MAPS_BROWSER_KEY`, `ADMIN_GOOGLE_MAPS_MAP_ID` | the server key, `null` | Key for the Maps JavaScript API, restricted to the admin's address, and a map ID for Google's advanced markers |
 | `export.max_rows` | | `10000` | Export limit |
 | `audit.keep_days` | | `null` | History retention, with `model:prune` |
+| `site_url` | `ADMIN_SITE_URL` | `/` | Where the top bar's View site button goes: a full URL or a path. `false` hides it |
 | `brand.logo`, `brand.logo_dark` | `ADMIN_LOGO`, `ADMIN_LOGO_DARK` | `null` | Logo URL or path in `public/` |
 | `brand.favicon` | `ADMIN_FAVICON` | `null` | Tab and app icon |
 | `brand.color`, `brand.color_dark` | `ADMIN_BRAND_COLOR`, `ADMIN_BRAND_COLOR_DARK` | `null` | Accent colour, such as `#c2410c` |
@@ -267,6 +268,7 @@ Everything a field, part, widget, filter or slot component may use is on `window
 | `AppWidgetGrid` | Lays out dashboard widgets and loads their data |
 | `AppExport` | The list's Export button, as the `index-header` part uses it |
 | `AppGlobalSearch` | The topbar's search box and Ctrl+K dialog, as the `topbar` part uses it |
+| `AppSiteLink` | The topbar's View site button, as the `topbar` part uses it. Draws nothing while `site_url` is off |
 | `AppSystemInfo` | The topbar's system information button, as the `topbar` part uses it. Draws nothing for admins who may not open it |
 | `LocaleSwitcher` | The interface language dropdown |
 

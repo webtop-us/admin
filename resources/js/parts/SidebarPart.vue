@@ -1,4 +1,4 @@
-<!-- The sidebar, with the app name, the resource menu with its groups, and the user and Log out at the bottom. From the md breakpoint, collapsed shows icons only, with a tooltip naming each one and a flyout listing each group. -->
+<!-- The sidebar, with the app name, the resource menu with its groups, Tools, Backups and Logs under a System heading, and the user and Log out at the bottom. From the md breakpoint, collapsed shows icons only, with a tooltip naming each one and a flyout listing each group. -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -22,6 +22,8 @@ interface SidebarItem {
     active: boolean;
     /** The group the item is listed under, or null outside every group. */
     group?: SidebarGroup | null;
+    /** Tools, Backups and Logs, which are listed last, under the System heading. */
+    system?: boolean;
 }
 
 type SidebarEntry = { type: 'item'; item: SidebarItem } | { type: 'group'; group: SidebarGroup; items: SidebarItem[]; active: boolean };
@@ -57,13 +59,19 @@ const root = ref<HTMLElement>();
 /** Icons only: groups open a flyout instead of opening in place. */
 const isIconOnly = computed(() => Boolean(props.collapsed) && isDesktop.value);
 
+const systemItems = computed(() => props.items.filter((item) => item.system));
+
 /**
- * The items with each group's items gathered in its place, the first time the group appears.
+ * The menu's items, without the system ones, with each group's items gathered in its place, the first time the group appears.
  */
 const entries = computed<SidebarEntry[]>(() => {
     const list: SidebarEntry[] = [];
 
     for (const item of props.items) {
+        if (item.system) {
+            continue;
+        }
+
         const group = item.group ?? null;
 
         if (group === null) {
@@ -388,6 +396,26 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
             </template>
+            <!-- Tools, Backups and Logs, under a heading of their own. While collapsed, only the gap above sets them apart. -->
+            <div v-if="systemItems.length > 0" class="mt-4 flex flex-col gap-0.5" role="group" :aria-label="t('navigation_system')" data-sidebar-system>
+                <p class="truncate px-3 pb-1 text-xs font-semibold tracking-wide text-sidebar-strong uppercase" :class="{ 'md:hidden': collapsed }" aria-hidden="true">{{ t('navigation_system') }}</p>
+                <RouterLink
+                    v-for="item in systemItems"
+                    :key="item.key"
+                    :to="item.to"
+                    class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-sidebar-active hover:text-sidebar-strong"
+                    :class="{ 'bg-sidebar-active font-medium text-sidebar-strong': item.active, 'md:justify-center': collapsed }"
+                    :aria-current="item.active ? 'page' : undefined"
+                    @mouseenter="showTooltip($event, item.label)"
+                    @mouseleave="hideTooltip"
+                    @focus="showTooltip($event, item.label)"
+                    @blur="hideTooltip"
+                    @click="hideTooltip"
+                >
+                    <component :is="icon(item.icon)" class="size-4 flex-none" aria-hidden="true" />
+                    <span class="truncate" :class="{ 'md:sr-only': collapsed }">{{ item.label }}</span>
+                </RouterLink>
+            </div>
         </nav>
         <AppSlot name="sidebar.after-nav" />
         <div class="mt-auto">

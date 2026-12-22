@@ -32,6 +32,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Site URL
+    |--------------------------------------------------------------------------
+    |
+    | Where the top bar's View site button goes, in a new tab. A full URL, or
+    | a path on your site. The default is its main page. Set it to false to
+    | hide the button.
+    |
+    */
+
+    'site_url' => env('ADMIN_SITE_URL', '/'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Admin Middleware
     |--------------------------------------------------------------------------
     |

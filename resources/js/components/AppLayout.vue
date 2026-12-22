@@ -70,14 +70,14 @@ const groupPositions = new Map(navigationGroups.map((group, position) => [group.
 
 /**
  * The sidebar's links, with each one's group. The dashboard and items outside every group come first, then each group
- * in its declared order, then Tools, Backups and Logs, so a sidebar published before groups existed still lists every link, grouped together.
+ * in its declared order, then Tools, Backups and Logs, marked system, which the sidebar draws under a heading. They stay last in one flat list, so a sidebar published before groups or system items existed still lists every link, grouped together.
  */
 const sidebarItems = computed(() => {
     const groupOf = (key: string | null | undefined) => navigationGroups.find((group) => group.key === key) ?? null;
     const items = [
         // The double underscore keeps the key apart from resource URI keys, such as a resource named dashboard.
         ...(window.AdminConfig.dashboard
-            ? [{ key: '__dashboard', label: t('dashboard'), icon: 'layout-dashboard', to: { name: 'home' }, active: route.name === 'home', group: null }]
+            ? [{ key: '__dashboard', label: t('dashboard'), icon: 'layout-dashboard', to: { name: 'home' }, active: route.name === 'home', group: null, system: false }]
             : []),
         ...resources.value.map((item) => ({
             key: item.uri_key,
@@ -86,20 +86,21 @@ const sidebarItems = computed(() => {
             to: { name: 'records.index', params: { resource: item.uri_key } },
             active: route.params.resource === item.uri_key,
             group: groupOf(item.group),
+            system: false,
         })),
         ...(window.AdminConfig.tools
-            ? [{ key: '__tools', label: t('tools'), icon: 'wrench', to: { name: 'tools' }, active: route.name === 'tools', group: null }]
+            ? [{ key: '__tools', label: t('tools'), icon: 'wrench', to: { name: 'tools' }, active: route.name === 'tools', group: null, system: true }]
             : []),
         ...(window.AdminConfig.backups
-            ? [{ key: '__backups', label: t('backups'), icon: 'archive', to: { name: 'backups' }, active: route.name === 'backups', group: null }]
+            ? [{ key: '__backups', label: t('backups'), icon: 'archive', to: { name: 'backups' }, active: route.name === 'backups', group: null, system: true }]
             : []),
         ...(window.AdminConfig.logs
-            ? [{ key: '__logs', label: t('logs'), icon: 'scroll-text', to: { name: 'logs' }, active: route.name === 'logs', group: null }]
+            ? [{ key: '__logs', label: t('logs'), icon: 'scroll-text', to: { name: 'logs' }, active: route.name === 'logs', group: null, system: true }]
             : []),
     ];
     // Tools, Backups and Logs stay last, below every group.
     const rank = (item: (typeof items)[number]) =>
-        ['__tools', '__backups', '__logs'].includes(item.key) ? Number.POSITIVE_INFINITY : item.group === null ? -1 : (groupPositions.get(item.group.key) ?? -1);
+        item.system ? Number.POSITIVE_INFINITY : item.group === null ? -1 : (groupPositions.get(item.group.key) ?? -1);
 
     // Array.prototype.sort is stable, so items keep their order within a group.
     return items.sort((first, second) => rank(first) - rank(second));
